@@ -4,6 +4,9 @@ import { choiceSettings, makeChoiceRound, restoreChoiceRound } from './choice-en
 export { beginChoiceRating, expireChoice, nextChoicePrompt, rateChoice, selectChoice, skipChoice } from './choice-engine.js';
 import { evidenceCases, reversePrompts, knowPrompts } from './party-content.js';
 
+import { confessionQuestions } from './confession-questions.js';
+
+export const confessionTurns = [1, 3, 5, 10];
 export const maxPlayers = 10;
 export const challengeDuration = 30_000;
 export const discussionDurations = [0, 30, 60, 90, 120];
@@ -19,6 +22,7 @@ const phases = {
   court: ['hearing', 'voting', 'result'],
   liar: ['cards', 'answers', 'discussion', 'voting', 'runoff', 'result'],
   anonymous: ['anonymous'],
+  confession: ['confession', 'result'],
   social: ['discussion', 'voting', 'result'],
   challenge: ['turn', 'result'],
   evidence: ['investigating', 'result'],
@@ -73,6 +77,7 @@ export function leaveRound(session) {
 
 function settingsFor(kind, options) {
   if (kind === 'choice') return choiceSettings(options);
+  if (kind === 'confession') return { turns: confessionTurns.includes(options?.turns) ? options.turns : 3 };
   const difficulty = Object.hasOwn(difficulties, options?.difficulty) ? options.difficulty : defaultOptions.difficulty;
   const fallback = kind === 'mafia' ? 90 : defaultOptions.duration;
   const duration = discussionDurations.includes(options?.duration) ? options.duration : fallback;
@@ -121,6 +126,13 @@ function restoreRound(saved, players) {
       card && round.order.includes(card.recipient) && validAnonymousQuestion(card.question) && typeof card.opened === 'boolean'
     )) return null;
     round = { ...round, activeQuestion: null };
+  }
+  if (round.kind === 'confession') {
+    const total = round.order.length * round.settings?.turns;
+    if (!confessionTurns.includes(round.settings?.turns) || !confessionQuestions.includes(round.prompt) ||
+        !Array.isArray(round.outcomes) || round.outcomes.length !== round.index ||
+        !round.outcomes.every((value) => ['answered', 'skipped'].includes(value)) ||
+        (round.phase === 'confession' ? round.index >= total : round.index !== total)) return null;
   }
   if (round.kind === 'challenge' && (!round.scores || typeof round.clock?.remaining !== 'number')) return null;
   if (round.kind === 'evidence' && !validEvidenceRound(round)) return null;
@@ -269,6 +281,11 @@ export function startGame(session, kind, random = Math.random, options = session
       if (random() >= 0.5) [round.prompt, round.fakePrompt] = [round.fakePrompt, round.prompt];
       round.liarId = choose(order, random);
       break;
+    case 'confession':
+      round.phase = 'confession';
+      round.prompt = draw(session, kind, confessionQuestions, random);
+      round.outcomes = [];
+      break;
     case 'anonymous':
       round.phase = 'anonymous';
       round.questions = [];
@@ -303,6 +320,20 @@ export function startGame(session, kind, random = Math.random, options = session
   }
   session.options[kind] = settings;
   session.round = round;
+  return true;
+}
+
+export function advanceConfession(session, outcome, random = Math.random) {
+  const round = session.round;
+  if (round?.kind !== 'confession' || round.phase !== 'confession' || !['answered', 'skipped', 'replace'].includes(outcome)) return false;
+  if (outcome === 'replace') {
+    round.prompt = draw(session, 'confession', confessionQuestions, random);
+    return true;
+  }
+  round.outcomes.push(outcome);
+  round.index++;
+  if (round.index === round.order.length * round.settings.turns) round.phase = 'result';
+  else round.prompt = draw(session, 'confession', confessionQuestions, random);
   return true;
 }
 

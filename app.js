@@ -9,7 +9,7 @@ import { createMotion } from './motion/controller.js';
 import { createTutorial } from './tutorial.js';
 import { motionPreferences, feedbackForAction, resultFeedback } from './motion/policy.js';
 import {
-  beginChoiceRating, expireChoice, skipChoice,
+  beginChoiceRating, expireChoice, skipChoice, advanceConfession,
   addReverseEntry, advanceKnow, openEvidenceClue, recordKnowAnswer, recordKnowGuess, resolveEvidence,
   addAnonymousQuestion, advanceAnswer, advanceCard, advanceCourt, advanceQuestion, beginDiscussion, beginVote, castVote, castVoteBatch, clockRemaining,
   closeAnonymousQuestion, openAnonymousQuestion,
@@ -224,10 +224,11 @@ function openSetup(kind, opener, mode = session.mode) {
   draft = {
     kind,
     count: Math.max(game.min, session.players.length),
-    names: ['choice', 'hideout'].includes(kind) ? session.players.map((player) => player.name) : [],
+    names: ['choice', 'hideout', 'confession'].includes(kind) ? session.players.map((player) => player.name) : [],
     mode,
     difficulty: settings?.difficulty ?? 'mixed',
     duration: settings?.duration ?? (kind === 'choice' ? 0 : kind === 'mafia' ? 90 : 60),
+    ...(kind === 'confession' ? { turns: settings?.turns ?? 3 } : {}),
     ...(kind === 'choice' ? { category: settings?.category, boldness: settings?.boldness, turns: settings?.turns } : {}),
   };
   if (teamKinds.includes(kind)) {
@@ -602,6 +603,7 @@ function beginSetup(data) {
   });
   const next = { ...session, round: null };
   const options = { duration: Number(data.get('duration')), difficulty: data.get('difficulty') };
+  if (kind === 'confession') options.turns = Number(data.get('turns'));
   if (kind === 'choice') {
     options.category = data.get('category');
     options.boldness = Number(data.get('boldness'));
@@ -915,6 +917,13 @@ function handleAction(control) {
         changeRound();
       }
       break;
+    case 'confession-answer':
+    case 'confession-skip':
+    case 'confession-replace': {
+      const outcome = { 'confession-answer': 'answered', 'confession-skip': 'skipped', 'confession-replace': 'replace' }[action];
+      if (advanceConfession(session, outcome)) changeRound(outcome === 'replace' ? 'reveal' : 'round');
+      break;
+    }
     case 'social-next':
       if (nextSocialPrompt(session)) changeRound();
       break;

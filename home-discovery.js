@@ -3,17 +3,17 @@ import { teamKinds } from './team-engine.js';
 import { number } from './views.js';
 
 const collections = [
-  { id: 'conversation', title: 'ابدأوا بسالفة', kinds: ['choice', 'social', 'know', 'anonymous'] },
+  { id: 'conversation', title: 'ابدأوا بسالفة', kinds: ['confession', 'choice', 'social', 'know', 'anonymous'] },
   { id: 'mystery', title: 'خلّك شاك', kinds: ['outsider', 'mafia', 'liar', 'evidence'] },
   { id: 'teams', title: 'تحدّي الفريقين', kinds: teamKinds },
   { id: 'microphone', title: 'المايك لك', kinds: ['court', 'reverse', 'challenge'] },
 ];
-const voiceGames = ['hideout', 'outsider', 'mafia', 'court', 'liar', 'anonymous', 'social', 'challenge', 'evidence'];
+const voiceGames = ['confession', 'hideout', 'outsider', 'mafia', 'court', 'liar', 'anonymous', 'social', 'challenge', 'evidence'];
 const shortcuts = {
   pair: { label: 'لشخصين', icon: 'people', kinds: Object.keys(games).filter((kind) => games[kind].min === 2) },
   teams: { label: 'فرق', icon: 'layers', kinds: teamKinds },
   voice: { label: 'روم صوتي', icon: 'headphones', kinds: voiceGames },
-  quick: { label: 'جولة سريعة', icon: 'bolt', kinds: ['challenge', 'choice', 'social', 'know', 'evidence', 'anonymous', 'reverse'] },
+  quick: { label: 'جولة سريعة', icon: 'bolt', kinds: ['confession', 'challenge', 'choice', 'social', 'know', 'evidence', 'anonymous', 'reverse'] },
 };
 
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
@@ -49,6 +49,11 @@ export function renderDiscovery(container) {
         <button type="button" class="discovery-text-button" data-action="home-search">عرض الكل ${icon('chevron')}</button>
       </div>
       <div class="discovery-campaigns" role="region" aria-label="حملات جوّ" tabindex="0">
+        <article class="discovery-banner discovery-banner-confession">
+          <img src="./assets/jaw-confession.svg" alt="" width="288" height="288" fetchpriority="high">
+          <div><span class="confession-new">جديد في جوّ</span><h2>كرسي الاعتراف</h2><p>١٢٦ سؤال… مين يجرؤ يجلس؟</p>
+            <button class="discovery-text-button" type="button" data-action="setup" data-kind="confession">اجلس على الكرسي</button></div>
+        </article>
         <article class="discovery-banner discovery-banner-mystery">
           <img src="./assets/jaw-game-1.webp" alt="" width="550" height="550" fetchpriority="high">
           <div><h2>ليلة الغموض</h2><p>مين فيكم يخفي دوره؟</p>${collectionLink('shelf-mystery', 'شوف الألعاب')}</div>

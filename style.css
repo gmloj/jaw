@@ -857,3 +857,11 @@ textarea.field { margin-block-start: 8px; resize: vertical; min-height: 110px; }
 .audience-wrap .stage-panel { padding: clamp(22px, 5vw, 48px); }
 .audience-wrap .clock { margin-inline: auto; }
 .audience-wrap [hidden] { display: none; }
+
+/* كرسي الاعتراف */
+.confession-question { position: relative; padding: clamp(1.4rem, 5vw, 2.8rem); border-color: #c16aff66; background: radial-gradient(ellipse at top, #8532ac30, transparent 80%), #171225; }
+.confession-question p { margin: 1.25rem 0 .5rem; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.85; font-weight: 700; overflow-wrap: anywhere; }
+.confession-eyebrow { display: block; font-size: .875rem; color: #e5b9ff; }
+.confession-actions { flex-wrap: wrap; }
+.confession-actions > :first-child { flex: 1 1 100%; }
+.confession-panel .step { margin-block: 1rem; }

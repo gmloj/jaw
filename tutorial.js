@@ -1,5 +1,5 @@
 import {
-  addAnonymousQuestion, addReverseEntry, advanceAnswer, advanceCard, advanceCourt,
+  advanceConfession, addAnonymousQuestion, addReverseEntry, advanceAnswer, advanceCard, advanceCourt,
   beginChoiceRating, nextChoicePrompt, rateChoice, beginDiscussion, beginVote, castVote, configureSession, createSession, finishNight,
   nightTurn, openAnonymousQuestion, openEvidenceClue, recordChallenge, recordKnowAnswer,
   recordKnowGuess, recordNightChoice, resolveEvidence, selectChoice, startClock, startGame, voteOptions,
@@ -96,6 +96,16 @@ const lessons = {
     show(submit('choice-next-form'), 'بعد ما تشوف نقاط التبرير، اضغط السؤال التالي.');
     nextChoicePrompt(session, () => .42);
     show('.choice-question', 'انتقل الدور للي بعدك تلقائيًا. لكل لاعب دور في الجولة.');
+  },
+  confession(session, show) {
+    show('#stage-title', 'الاسم هنا يوضح مين عليه الكرسي. لكل لاعب دور في كل جولة.');
+    show('.confession-question', 'اقرأ السؤال بصوتك. الأسئلة عشوائية وما تتكرر حتى تخلص المجموعة.');
+    show(action('confession-replace'), 'بدّل السؤال إذا ودّك؛ يظل الدور لنفس اللاعب.');
+    advanceConfession(session, 'replace', () => .42);
+    show(action('confession-skip'), 'مو ودّك تجاوب؟ تخطّ الدور بدون ضغط.');
+    show(action('confession-answer'), 'بعد الإجابة، اضغط هنا عشان ينتقل الكرسي للي بعدك.');
+    advanceConfession(session, 'answered', () => .42);
+    show('#stage-title', 'انتقل الكرسي للاعب التالي. تقدّم الجلسة ينحفظ بدون تسجيل إجاباتكم.');
   },
   anonymous(session, show) {
     show('#anonymous-recipient', 'اختر مين موجّه له السؤال.');

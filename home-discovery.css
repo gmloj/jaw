@@ -164,3 +164,6 @@ body:not([data-nav="home"]) .home-search-trigger { display: none; }
   .discovery-search-tiles { gap: 10px; }
 }
 @media (min-width: 1000px) { .discovery-campaigns { grid-auto-columns: minmax(0, 1fr); } }
+
+.discovery-banner-confession { background: radial-gradient(ellipse at left, #79329d55, transparent 75%), #1c102b; border-color: #af67de66; }
+.confession-new { display: inline-block; color: #ffbe8a; font-size: .875rem; font-weight: 700; margin-bottom: .35rem; }

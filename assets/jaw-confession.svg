@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+<defs><radialGradient id="bg"><stop stop-color="#733497"/><stop offset="1" stop-color="#170d28"/></radialGradient><linearGradient id="seat" x2="1" y2="1"><stop stop-color="#d9a1ff"/><stop offset=".45" stop-color="#7940ab"/><stop offset="1" stop-color="#361b57"/></linearGradient><linearGradient id="gold"><stop stop-color="#ffdb9c"/><stop offset="1" stop-color="#c8793b"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="14"/></filter></defs>
+<rect width="400" height="400" rx="50" fill="url(#bg)"/><ellipse cx="200" cy="337" rx="110" ry="18" fill="#aa56e5" opacity=".4" filter="url(#glow)"/>
+<path d="M142 91C142 48 258 48 258 91L271 254H129Z" fill="url(#seat)" stroke="url(#gold)" stroke-width="5"/>
+<path d="M155 100C155 72 245 72 245 100L254 235H146Z" stroke="#e7b5ff" stroke-opacity=".45" stroke-width="2"/>
+<path d="M129 250L105 202Q98 187 85 197Q78 202 84 222L108 275H292L316 222Q322 202 315 197Q302 187 295 202L271 250" fill="url(#seat)" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+<rect x="111" y="245" width="178" height="36" rx="14" fill="url(#seat)" stroke="url(#gold)" stroke-width="5"/>
+<path d="M124 281L114 332M276 281L286 332M141 287H259" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<path d="M187 123C187 102 220 104 220 121C220 138 202 137 202 154" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/><circle cx="202" cy="176" r="5" fill="#ffd59b"/>
+<path d="M69 109V125M61 117H77M324 70V86M316 78H332M309 297V309M303 303H315" stroke="#e6b9ff" stroke-width="3" stroke-linecap="round"/><circle cx="92" cy="70" r="3" fill="#ffbe8a"/>
+</svg>

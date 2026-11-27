@@ -3,6 +3,8 @@ import { teamAssignment, teamRoundPanel, teamSetupFields } from './team-views.js
 import { teamKinds } from './team-engine.js';
 import { evidenceCases } from './party-content.js';
 import { evidenceClueLimit, reverseQuestionLimit, liarAnswerLimit, voteOptions, deliveredCards, knowGuessers, anonymousQuestionLimit, discussionDurations, maxPlayers, nightTurn, playerCard, questionTurn, clockRemaining, currentPlayer, voteResult } from './engine.js';
+import { confessionTurns } from './engine.js';
+import { confessionQuestions } from './confession-questions.js';
 import { difficulties, games, roles } from './content.js';
 
 const formatter = new Intl.NumberFormat('ar-SA');
@@ -86,6 +88,11 @@ export function setupView(draft, canResume) {
   const countOptions = Array.from({ length: maxPlayers - game.min + 1 }, (_, index) => game.min + index);
   const options = `${draft.kind === 'outsider' ? choiceGroup('difficulty', 'مستوى الكلمات', Object.entries(difficulties), draft.difficulty) : ''}
     ${draft.kind === 'choice' ? choiceSetupFields(draft) : ''}
+    ${draft.kind === 'confession' ? `<label class="field-label">عدد الجولات
+      <select class="field" name="turns">${confessionTurns.map((value) =>
+        `<option value="${value}" ${value === draft.turns ? 'selected' : ''}>${number(value)} ${value === 1 ? 'جولة' : 'جولات'}</option>`).join('')}</select>
+      <span class="small muted">دور لكل لاعب في كل جولة · ${number(confessionQuestions.length)} سؤال بدون تكرار حتى تخلص المجموعة</span>
+    </label>` : ''}
     ${hasTimer ? `<label class="field-label timer-picker">${draft.kind === 'court' ? 'مؤقّت المرافعات' : 'مؤقّت النقاش'}
       <select class="field" name="duration">${discussionDurations.map((value) =>
         `<option value="${value}" ${value === draft.duration ? 'selected' : ''}>${value ? number(value) + ' ثانية' : 'بدون مؤقّت'}</option>`).join('')}</select>
@@ -462,6 +469,7 @@ function voteList(session) {
 function renderResult(session) {
   const { round } = session;
   if (round.kind === 'choice') return renderChoiceResult(session);
+  if (round.kind === 'confession') return renderConfessionResult(session);
   if (round.kind === 'evidence') return renderEvidenceResult(session);
   if (round.kind === 'reverse') return renderReverseResult(session);
   if (round.kind === 'know') return renderKnowResult(session);
@@ -630,7 +638,32 @@ function renderAnonymous(session) {
   `);
 }
 
+function renderConfession(session) {
+  const { round } = session;
+  const player = round.order[round.index % round.order.length];
+  const turn = Math.floor(round.index / round.order.length) + 1;
+  return panel('على الكرسي: ' + name(session, player), `
+    ${step('الجولة ' + number(turn) + ' من ' + number(round.settings.turns), round.index + 1, round.order.length * round.settings.turns)}
+    <div class="confession-question prompt-box"><span class="confession-eyebrow">كرسي الاعتراف · سؤال صلخ</span>
+      <p>${escape(round.prompt)}</p></div>
+    <p class="muted small">جاوب بصوتك… وإذا ما ودّك، تخطّ الدور وخذ راحتك.</p>
+    <div class="actions confession-actions">${button('confession-answer', 'جاوبت، التالي')}
+      ${button('confession-replace', 'بدّل السؤال', 'outline')}${button('confession-skip', 'تخطّى الدور', 'quiet')}</div>
+  `, 'confession-panel');
+}
+
+function renderConfessionResult(session) {
+  const { round } = session;
+  const answered = round.outcomes.filter((value) => value === 'answered').length;
+  return panel('خلصت جلسة الاعتراف', `
+    <div class="prompt-box"><strong>${number(answered)} إجابة</strong><p>${number(round.index - answered)} دور تم تخطّيه · ${number(round.settings.turns)} ${round.settings.turns === 1 ? 'جولة' : 'جولات'}</p></div>
+    <p class="muted">الاعترافات تبقى بينكم. نكمل بأسئلة ثانية؟</p>
+    <div class="actions">${button('restart', 'جلسة جديدة')}${button('games', 'الألعاب', 'outline')}</div>
+  `, 'result-panel confession-panel');
+}
+
 const stageViews = {
+  confession: renderConfession,
   investigating: renderEvidence, composing: renderReverse, knowAnswer: renderKnow, knowGuesses: renderKnow, knowReveal: renderKnow,
   cards: renderCards, questions: renderQuestions, hearing: renderHearing, answers: renderAnswers, discussion: renderDiscussion, voting: renderVote,
   runoff: renderRunoff, picking: renderChoice, 'choice-explain': renderChoice, 'choice-rating': renderChoice,
