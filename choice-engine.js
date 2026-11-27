@@ -1,18 +1,6 @@
-import { choiceQuestions } from './choice-questions.js';
+import { choiceBankVersion, choiceQuestions } from './choice-questions.js';
 
-export const choiceCategories = Object.freeze({
-  personal: 'الشخصية وكشف الأقنعة',
-  love: 'الحب والمشاعر',
-  jealousy: 'الغيرة والشك',
-  betrayal: 'الخيانة والخذلان',
-  friends: 'الأصدقاء وأسرار الشلّة',
-  past: 'العلاقات السابقة',
-  secrets: 'الأسرار والاعترافات',
-  dignity: 'الكرامة والمواقف الصعبة',
-  sacrifice: 'الاختيارات المستحيلة',
-  black: 'المستوى الأسود',
-});
-export const choiceLevels = ['خفيف', 'جريء', 'أسود'];
+export const choiceCategories = Object.freeze({ rooms: 'أسئلة الرومات' });
 export const choiceDurations = [0, 15, 30, 45, 60];
 export const choiceTurns = [1, 2, 3];
 export const choiceSkipAllowance = 2;
@@ -22,15 +10,14 @@ const ratings = [0, 1, 2];
 const answers = [0, 1];
 const reviewOutcomes = ['rated', 'skipped', 'timeout'];
 
-function allowsCategory(category, boldness) {
-  return category === 'mixed' || (Object.hasOwn(choiceCategories, category) && (category !== 'black' || boldness === 3));
+function allowsCategory(category) {
+  return category === 'rooms';
 }
 
 export function choiceSettings(options) {
-  const boldness = [1, 2, 3].includes(options?.boldness) ? options.boldness : 2;
   return {
-    boldness,
-    category: allowsCategory(options?.category, boldness) ? options.category : 'mixed',
+    boldness: 3,
+    category: 'rooms',
     turns: choiceTurns.includes(options?.turns) ? options.turns : 2,
     duration: choiceDurations.includes(options?.duration) ? options.duration : 0,
   };
@@ -55,7 +42,7 @@ function prepareTurn(round, question) {
 
 export function makeChoiceRound(order, settings, random) {
   const round = {
-    kind: 'choice', order, settings, index: 0, turn: 0, used: [],
+    kind: 'choice', bankVersion: choiceBankVersion, order, settings, index: 0, turn: 0, used: [],
     skips: choiceSkipAllowance, scores: Object.fromEntries(order.map((id) => [id, 0])),
   };
   const question = nextQuestion(round, settings.category, random);
@@ -130,7 +117,7 @@ export function expireChoice(session, now = Date.now()) {
 
 export function nextChoicePrompt(session, random = Math.random, category = session.round?.settings?.category) {
   const round = session.round;
-  if (round?.kind !== 'choice' || round.phase !== 'choice-review' || !allowsCategory(category, round.settings.boldness)) return false;
+  if (round?.kind !== 'choice' || round.phase !== 'choice-review' || !allowsCategory(category)) return false;
   if (round.turn + 1 === round.settings.turns * round.order.length) {
     round.phase = 'result';
     return true;
@@ -144,35 +131,19 @@ export function nextChoicePrompt(session, random = Math.random, category = sessi
   return true;
 }
 
-export function restoreChoiceRound(round, players, savedVersion) {
-  if (players.length < 2) return null;
+export function restoreChoiceRound(round, players) {
+  // Old saved decks must never resurrect questions replaced by the user.
+  if (players.length < 2 || round.bankVersion !== choiceBankVersion || !round.question) return null;
   const order = round.order;
   const ids = new Set(players.map((player) => player.id));
   if (!Array.isArray(order) || order.length !== ids.size || new Set(order).size !== ids.size ||
       !order.every((id) => ids.has(id))) return null;
-  if (!round.question) {
-    const oldPhase = savedVersion < 3 ? ['picking', 'discussion', 'voting', 'result'] : ['picking'];
-    if (!oldPhase.includes(round.phase) || !Array.isArray(round.prompt) || round.prompt.length !== 2 ||
-        !round.prompt.every((option) => typeof option === 'string' && option.trim())) return null;
-    const restored = makeChoiceRound(order, choiceSettings({ turns: 1 }), () => 0);
-    if (!restored) return null;
-    restored.question = { id: 0, text: 'اختيار الشلّة', options: round.prompt, category: 'mixed', boldness: 1 };
-    restored.used = [0];
-    if (round.phase === 'picking' && answers.includes(round.selected)) {
-      restored.selected = round.selected;
-      restored.phase = 'choice-explain';
-    }
-    return restored;
-  }
   const settings = choiceSettings(round.settings);
   const { phase, turn, index, used, skips, votes, selected, outcome, clock, scores } = round;
-  const question = round.question.id === 0 && used?.includes?.(0) &&
-    Array.isArray(round.question.options) && round.question.options.length === 2 &&
-    round.question.options.every((option) => typeof option === 'string' && option.trim())
-    ? { id: 0, text: 'اختيار الشلّة', options: round.question.options, category: 'mixed', boldness: 1 } : questionsById.get(round.question.id);
+  const question = questionsById.get(round.question.id);
   if (!phases.includes(phase) || !question || !Number.isInteger(turn) || turn < 0 || turn >= settings.turns * order.length ||
       index !== turn % order.length || !Array.isArray(used) || used.length !== turn + 1 || used.at(-1) !== question.id ||
-      new Set(used).size !== used.length || !used.every((id, position) => questionsById.has(id) || (id === 0 && position === 0)) ||
+      new Set(used).size !== used.length || !used.every((id) => questionsById.has(id)) ||
       !Number.isInteger(skips) || skips < 0 || skips > choiceSkipAllowance ||
       !Array.isArray(votes) || votes.length >= order.length || !votes.every((points) => ratings.includes(points)) ||
       ![null, ...answers].includes(selected) ||

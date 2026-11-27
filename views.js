@@ -1,4 +1,4 @@
-import { choiceCategories, choiceDurations, choiceLevels, choiceSettings, choiceTurns } from './choice-engine.js';
+import { choiceCategories, choiceDurations, choiceSettings, choiceTurns } from './choice-engine.js';
 import { teamAssignment, teamRoundPanel, teamSetupFields } from './team-views.js';
 import { teamKinds } from './team-engine.js';
 import { evidenceCases } from './party-content.js';
@@ -53,23 +53,11 @@ export function gameRules(kind) {
   return `<ol class="rules-list">${games[kind].rules.map((rule) => '<li>' + escape(rule) + '</li>').join('')}</ol>`;
 }
 
-function choiceCategoryOptions(selected, includeBlack = true) {
-  return [['mixed', 'مختلط'], ...Object.entries(choiceCategories)]
-    .filter(([id]) => id !== 'black' || includeBlack)
-    .map(([id, title]) => `<option value="${id}" ${id === selected ? 'selected' : ''}>${title}</option>`).join('');
-}
-
 function choiceSetupFields(draft) {
   const settings = choiceSettings(draft);
   return `<fieldset class="choice-field choice-settings">
     <legend>إعدادات التحدّي</legend>
-    <label class="field-label">القسم
-      <select class="field" name="category">${choiceCategoryOptions(settings.category)}</select>
-    </label>
-    <label class="field-label">الحد الأعلى للجرأة
-      <select class="field" name="boldness">${choiceLevels.map((label, index) =>
-        `<option value="${index + 1}" ${index + 1 === settings.boldness ? 'selected' : ''}>${label}</option>`).join('')}</select>
-    </label>
+    <p class="small muted">١٠٠ سؤال للرومات من اختيار إيسكو. لكل سؤال خياران، واختيارك يحتاج تبرير.</p>
     <label class="field-label">عدد الجولات
       <select class="field" name="turns">${choiceTurns.map((value) =>
         `<option value="${value}" ${value === settings.turns ? 'selected' : ''}>${number(value)}</option>`).join('')}</select>
@@ -78,7 +66,7 @@ function choiceSetupFields(draft) {
       <select class="field" name="duration">${choiceDurations.map((value) =>
         `<option value="${value}" ${value === settings.duration ? 'selected' : ''}>${value ? number(value) + ' ثانية' : 'بدون مؤقّت'}</option>`).join('')}</select>
     </label>
-    <p class="small muted">دور واحد لكل لاعب في الجولة. المستوى الأسود يفتح أقوى الأسئلة في المختلط.</p>
+    <p class="small muted">دور واحد لكل لاعب في الجولة. الأسئلة ما تتكرر داخل المباراة.</p>
   </fieldset>`;
 }
 
@@ -561,9 +549,6 @@ function renderChoice(session) {
       <p class="choice-review">${outcome === 'rated' ? `نقاط التبرير <strong>+${number(earned)}</strong>` :
         outcome === 'timeout' ? 'انتهى الوقت. هذا الدور بدون نقاط.' : 'تخطّيتوا الدور. ما انحسبت نقاط.'}</p>
       <form id="choice-next-form" class="choice-next-form">
-        ${finalTurn ? '' : `<label class="field-label timer-picker">قسم السؤال التالي
-          <select class="field" name="category">${choiceCategoryOptions(settings.category, settings.boldness === 3)}</select>
-        </label>`}
         <div class="actions">${submit(finalTurn ? 'اعرض النتائج' : 'السؤال التالي')}</div>
       </form>` : ''}
     ${picked && questionCards ? '<p class="choice-explain-hint">قل للشلّة ليش اخترت كذا.</p>' : ''}

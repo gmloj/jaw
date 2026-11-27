@@ -229,7 +229,7 @@ function openSetup(kind, opener, mode = session.mode) {
     difficulty: settings?.difficulty ?? 'mixed',
     duration: settings?.duration ?? (kind === 'choice' ? 0 : kind === 'mafia' ? 90 : 60),
     ...(kind === 'confession' ? { turns: settings?.turns ?? 3 } : {}),
-    ...(kind === 'choice' ? { category: settings?.category, boldness: settings?.boldness, turns: settings?.turns } : {}),
+    ...(kind === 'choice' ? { turns: settings?.turns } : {}),
   };
   if (teamKinds.includes(kind)) {
     const current = session.round?.kind === kind ? session.round.team : null;
@@ -605,13 +605,7 @@ function beginSetup(data) {
   const options = { duration: Number(data.get('duration')), difficulty: data.get('difficulty') };
   if (kind === 'confession') options.turns = Number(data.get('turns'));
   if (kind === 'choice') {
-    options.category = data.get('category');
-    options.boldness = Number(data.get('boldness'));
     options.turns = Number(data.get('turns'));
-    if (options.category === 'black' && options.boldness !== 3) {
-      showFormError('#setup-error', 'اختر مستوى الجرأة الأسود عشان تلعب بهذا القسم.');
-      return;
-    }
   }
   if (teamKinds.includes(kind)) {
     options.names = [0, 1].map((side) => String(data.get('team-name-' + side) ?? '').trim().replace(/\s+/g, ' ') || draft.teamNames[side]);
@@ -1020,7 +1014,7 @@ document.addEventListener('submit', (event) => {
       beginSetup(data);
       break;
     case 'choice-next-form':
-      if (nextChoicePrompt(session, Math.random, data.get('category') ?? undefined)) changeRound('reveal');
+      if (nextChoicePrompt(session)) changeRound('reveal');
       break;
     case 'team-bid-form':
       playTeamAction('bid', Number(data.get('bid')));
@@ -1105,9 +1099,6 @@ modal.addEventListener('change', (event) => {
   const input = event.target;
   if (input.name === 'count' && draft) {
     setPlayerCount(Number(input.value));
-  }
-  if (draft?.kind === 'choice' && input.name === 'category' && input.value === 'black') {
-    input.form.elements.boldness.value = '3';
   }
   if (draft?.assignments && input.dataset.teamAssignment !== undefined) {
     draft.assignments[Number(input.dataset.teamAssignment)] = Number(input.value);

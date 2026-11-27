@@ -1,4 +1,4 @@
-const cacheName = 'jaw-confession-v1';
+const cacheName = 'jaw-choice-rooms-100-v1';
 const cachePrefixes = ['jaw-', 'dawrak-'];
 const files = [
   '', 'audience.html', 'audience.js', 'audience-state.js', 'style.css', 'home-discovery.css', 'home-discovery.js', 'motion.css', 'visual.css', 'founder.css', 'visual/policy.js', 'visual/controller.js', 'visual/campfire.js', 'motion/policy.js', 'motion/controller.js', 'motion/gestures.js', 'app.js', 'welcome.js', 'views.js', 'tutorial.js', 'content.js', 'confession-questions.js', 'assets/jaw-confession.svg', 'choice-questions.js', 'choice-engine.js', 'party-content.js', 'team-prompts.js', 'team-engine.js', 'hideout.js', 'team-views.js', 'engine.js', 'offline.js',
